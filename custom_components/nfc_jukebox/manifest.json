@@ -1,0 +1,12 @@
+{
+  "domain": "nfc_jukebox",
+  "name": "NFC Jukebox",
+  "codeowners": ["@Flink"],
+  "config_flow": true,
+  "after_dependencies": ["music_assistant"],
+  "documentation": "https://github.com/Flink/ha-nfc-jukebox",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/Flink/ha-nfc-jukebox/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}

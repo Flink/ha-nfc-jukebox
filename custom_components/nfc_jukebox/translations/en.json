@@ -1,0 +1,98 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Set up NFC Jukebox",
+        "description": "Connect an ESPHome NFC tag sensor to a Music Assistant media player.",
+        "data": {
+          "name": "Jukebox name",
+          "tag_sensor": "Active tag UID sensor",
+          "media_player": "Music Assistant player",
+          "button_event": "Physical button event entity (optional)",
+          "spotify_provider": "Music Assistant Spotify provider ID (optional)",
+          "ma_filesystem": "Music Assistant filesystem provider ID (optional)",
+          "mapping_file": "YAML mapping file path (relative to /config)"
+        },
+        "data_description": {
+          "spotify_provider": "Example: spotify--a1b2c3d4. Automatically rewrites open.spotify.com links to play via this specific Spotify account.",
+          "ma_filesystem": "Example: filesystem_smb--5iJ4npRi. Used when mapping local folders.",
+          "button_event": "Optional ESPHome event entity emitting 'single' (play/pause) and 'double' (next track)."
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "NFC Jukebox options",
+        "description": "Update player, Spotify account, or reader bindings. Changes take effect immediately.",
+        "data": {
+          "tag_sensor": "Active tag UID sensor",
+          "media_player": "Music Assistant player",
+          "button_event": "Physical button event entity (optional)",
+          "spotify_provider": "Music Assistant Spotify provider ID (optional)",
+          "ma_filesystem": "Music Assistant filesystem provider ID (optional)",
+          "mapping_file": "YAML mapping file path (relative to /config)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "active_card": {
+        "name": "Active card"
+      },
+      "last_scanned_tag": {
+        "name": "Last scanned tag"
+      },
+      "mapped_cards": {
+        "name": "Mapped cards"
+      }
+    },
+    "text": {
+      "media_id": {
+        "name": "Media URL / URI"
+      },
+      "card_alias": {
+        "name": "Card alias"
+      }
+    },
+    "select": {
+      "media_type": {
+        "name": "Media type",
+        "state": {
+          "auto": "Auto",
+          "track": "Track",
+          "album": "Album",
+          "playlist": "Playlist",
+          "artist": "Artist",
+          "podcast": "Podcast",
+          "audiobook": "Audiobook",
+          "radio": "Radio",
+          "folder": "Folder"
+        }
+      }
+    },
+    "switch": {
+      "shuffle": {
+        "name": "Shuffle"
+      }
+    },
+    "number": {
+      "volume": {
+        "name": "Startup volume"
+      }
+    },
+    "button": {
+      "map_tag": {
+        "name": "Map scanned tag"
+      },
+      "remove_tag": {
+        "name": "Remove scanned tag"
+      },
+      "reload_mappings": {
+        "name": "Reload mappings"
+      }
+    }
+  }
+}

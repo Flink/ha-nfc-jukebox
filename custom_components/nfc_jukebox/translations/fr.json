@@ -1,0 +1,98 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Configurer NFC Jukebox",
+        "description": "Associe un lecteur NFC ESPHome à un lecteur Music Assistant.",
+        "data": {
+          "name": "Nom du jukebox",
+          "tag_sensor": "Capteur UID de carte active",
+          "media_player": "Lecteur Music Assistant",
+          "button_event": "Entité événement du bouton physique (optionnel)",
+          "spotify_provider": "Identifiant de source Spotify dans Music Assistant (optionnel)",
+          "ma_filesystem": "Identifiant de source dossier local Music Assistant (optionnel)",
+          "mapping_file": "Fichier YAML des cartes (relatif à /config)"
+        },
+        "data_description": {
+          "spotify_provider": "Ex. : spotify--a1b2c3d4. Réécrit automatiquement les liens open.spotify.com pour lire via ce compte Spotify précis.",
+          "ma_filesystem": "Ex. : filesystem_smb--5iJ4npRi. Utilisé pour les cartes de type dossier.",
+          "button_event": "Entité ESPHome optionnelle émettant « single » (Pause/Lecture) et « double » (piste suivante)."
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Options NFC Jukebox",
+        "description": "Modifie l'enceinte, la source Spotify ou les entités liées. Prise en compte immédiate.",
+        "data": {
+          "tag_sensor": "Capteur UID de carte active",
+          "media_player": "Lecteur Music Assistant",
+          "button_event": "Entité événement du bouton physique (optionnel)",
+          "spotify_provider": "Identifiant de source Spotify dans Music Assistant (optionnel)",
+          "ma_filesystem": "Identifiant de source dossier local Music Assistant (optionnel)",
+          "mapping_file": "Fichier YAML des cartes (relatif à /config)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "active_card": {
+        "name": "Carte active"
+      },
+      "last_scanned_tag": {
+        "name": "Dernier UID scanné"
+      },
+      "mapped_cards": {
+        "name": "Cartes enregistrées"
+      }
+    },
+    "text": {
+      "media_id": {
+        "name": "URL / URI média"
+      },
+      "card_alias": {
+        "name": "Nom de la carte"
+      }
+    },
+    "select": {
+      "media_type": {
+        "name": "Type de média",
+        "state": {
+          "auto": "Automatique",
+          "track": "Titre",
+          "album": "Album",
+          "playlist": "Playlist",
+          "artist": "Artiste",
+          "podcast": "Podcast",
+          "audiobook": "Livre audio",
+          "radio": "Radio",
+          "folder": "Dossier"
+        }
+      }
+    },
+    "switch": {
+      "shuffle": {
+        "name": "Lecture aléatoire"
+      }
+    },
+    "number": {
+      "volume": {
+        "name": "Volume au démarrage"
+      }
+    },
+    "button": {
+      "map_tag": {
+        "name": "Associer la carte scannée"
+      },
+      "remove_tag": {
+        "name": "Supprimer la carte scannée"
+      },
+      "reload_mappings": {
+        "name": "Recharger le fichier YAML"
+      }
+    }
+  }
+}

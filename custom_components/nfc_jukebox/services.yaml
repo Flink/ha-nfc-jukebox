@@ -1,0 +1,86 @@
+map_tag:
+  name: Map NFC tag
+  description: Create or update the media mapping for an NFC tag UID and persist it to YAML.
+  fields:
+    entry_id:
+      name: Config entry ID
+      description: Optional config entry ID when multiple NFC Jukebox instances exist.
+      selector:
+        text:
+    tag_id:
+      name: Tag UID
+      description: NFC card UID reported by the reader (e.g. 04-59-E6-9C-E7-2A-81).
+      required: true
+      example: "04-59-E6-9C-E7-2A-81"
+      selector:
+        text:
+    media_id:
+      name: Media URL or URI
+      description: Spotify URL, Music Assistant URI, folder path, or media name.
+      required: true
+      example: "https://open.spotify.com/track/6e1gMdBlzeaolPx56zHbhF"
+      selector:
+        text:
+    alias:
+      name: Card alias
+      description: Human-readable card name displayed in Home Assistant.
+      example: "Atlas — Will Bates"
+      selector:
+        text:
+    media_type:
+      name: Media type
+      description: Media type (leave on auto to detect from Spotify URL or MA URI).
+      default: auto
+      selector:
+        select:
+          options:
+            - auto
+            - track
+            - album
+            - playlist
+            - artist
+            - podcast
+            - audiobook
+            - radio
+            - folder
+    shuffle:
+      name: Shuffle
+      description: Enable shuffle playback for this card.
+      default: false
+      selector:
+        boolean:
+    volume:
+      name: Volume (%)
+      description: Optional startup volume percentage (1-100; 0 or omitted keeps current volume).
+      selector:
+        number:
+          min: 0
+          max: 100
+          step: 5
+          unit_of_measurement: "%"
+
+remove_tag:
+  name: Remove NFC tag
+  description: Delete a mapped NFC tag UID from the YAML mapping file.
+  fields:
+    entry_id:
+      name: Config entry ID
+      description: Optional config entry ID when multiple NFC Jukebox instances exist.
+      selector:
+        text:
+    tag_id:
+      name: Tag UID
+      description: NFC card UID to remove.
+      required: true
+      selector:
+        text:
+
+reload_mappings:
+  name: Reload mappings
+  description: Reload the YAML mapping file from disk without restarting Home Assistant.
+  fields:
+    entry_id:
+      name: Config entry ID
+      description: Optional config entry ID when multiple NFC Jukebox instances exist.
+      selector:
+        text:
