@@ -8,7 +8,13 @@ from pathlib import Path
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import STATE_PAUSED, STATE_PLAYING, STATE_UNAVAILABLE, STATE_UNKNOWN
+from homeassistant.const import (
+    STATE_IDLE,
+    STATE_PAUSED,
+    STATE_PLAYING,
+    STATE_UNAVAILABLE,
+    STATE_UNKNOWN,
+)
 from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.device_registry import DeviceInfo
@@ -57,6 +63,7 @@ class NFCJukeboxController:
         self.present_tag: str | None = None
         self.last_scanned_tag: str | None = None
         self.active_playback_tag: str | None = None
+        self.paused_by_jukebox: bool = False
 
         # Form state shown in HA UI entities for mapping / editing cards
         self.form_media_id: str = ""
@@ -165,12 +172,13 @@ class NFCJukeboxController:
 
     @callback
     def _async_on_player_state_change(self, event: Event) -> None:
-        """Invalidate resume token if someone plays media externally with no card present."""
+        """Track playback resumption and invalidate resume token on external playback."""
         new_state = event.data.get("new_state")
         if new_state is None:
             return
-        if new_state.state == STATE_PLAYING and self.present_tag is None:
-            if self.active_playback_tag is not None:
+        if new_state.state == STATE_PLAYING:
+            self.paused_by_jukebox = False
+            if self.present_tag is None and self.active_playback_tag is not None:
                 _LOGGER.debug(
                     "Player %s started externally without card; clearing resume tag %s",
                     self.media_player,
@@ -217,18 +225,30 @@ class NFCJukeboxController:
             return
 
         player_state = self.hass.states.get(self.media_player)
-        if (
+        can_resume = (
             self.active_playback_tag == tag_id
             and player_state is not None
-            and player_state.state == STATE_PAUSED
-        ):
-            _LOGGER.info("Resuming paused playback for tag %s (%s)", tag_id, card.alias or card.media_id)
-            await self._async_call_service(
+            and (
+                player_state.state == STATE_PAUSED
+                or (
+                    self.paused_by_jukebox
+                    and player_state.state == STATE_IDLE
+                    and bool(player_state.attributes.get("media_content_id"))
+                )
+            )
+        )
+        if can_resume:
+            _LOGGER.info(
+                "Resuming paused playback for tag %s (%s)", tag_id, card.alias or card.media_id
+            )
+            ok = await self._async_call_service(
                 "media_player",
                 "media_play",
                 {"entity_id": self.media_player},
             )
-            return
+            if ok:
+                self.paused_by_jukebox = False
+                return
 
         await self._async_play_card(tag_id, card)
 
@@ -243,11 +263,13 @@ class NFCJukeboxController:
         player_state = self.hass.states.get(self.media_player)
         if player_state is not None and player_state.state == STATE_PLAYING:
             _LOGGER.info("Tag removed; pausing %s", self.media_player)
-            await self._async_call_service(
+            ok = await self._async_call_service(
                 "media_player",
                 "media_pause",
                 {"entity_id": self.media_player},
             )
+            if ok:
+                self.paused_by_jukebox = True
 
     async def _async_on_button_event(self, event: Event) -> None:
         """Handle single/double click events from the Atom Lite button."""
@@ -262,11 +284,15 @@ class NFCJukeboxController:
 
         event_type = (new_state.attributes.get("event_type") or "").strip().lower()
         if event_type == "single":
-            await self._async_call_service(
+            player_state = self.hass.states.get(self.media_player)
+            was_playing = player_state is not None and player_state.state == STATE_PLAYING
+            ok = await self._async_call_service(
                 "media_player",
                 "media_play_pause",
                 {"entity_id": self.media_player},
             )
+            if ok and self.active_playback_tag is not None:
+                self.paused_by_jukebox = was_playing
         elif event_type == "double":
             await self._async_call_service(
                 "media_player",
@@ -318,6 +344,7 @@ class NFCJukeboxController:
         ok = await self._async_call_service("music_assistant", "play_media", service_data)
         if ok:
             self.active_playback_tag = tag_id
+            self.paused_by_jukebox = False
 
     async def _async_call_service(
         self, domain: str, service: str, data: dict[str, Any]
@@ -380,6 +407,7 @@ class NFCJukeboxController:
             save_mappings_file, self.mapping_path, self.mappings
         )
         self.active_playback_tag = None
+        self.paused_by_jukebox = False
         self._populate_form_from_tag(clean_tag)
         self._notify_listeners()
 
@@ -400,6 +428,7 @@ class NFCJukeboxController:
         )
         if self.active_playback_tag == clean_tag:
             self.active_playback_tag = None
+            self.paused_by_jukebox = False
         if self.last_scanned_tag == clean_tag:
             self._populate_form_from_tag(clean_tag)
         self._notify_listeners()

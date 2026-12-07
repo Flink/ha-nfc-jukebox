@@ -41,6 +41,7 @@ def _install_ha_stubs() -> None:
         pass
 
     ha_ce.ConfigEntry = ConfigEntry
+    ha_const.STATE_IDLE = "idle"
     ha_const.STATE_PAUSED = "paused"
     ha_const.STATE_PLAYING = "playing"
     ha_const.STATE_UNAVAILABLE = "unavailable"
@@ -248,6 +249,61 @@ class TestNFCJukeboxController(unittest.IsolatedAsyncioTestCase):
         self.hass.services.calls.clear()
 
         # 3) Reinsert SAME card while paused -> resumes instead of restarting
+        await self.hass.states.async_set("sensor.jukebox_carte_active", "04-ATLAS")
+        self.assertEqual(
+            self.hass.services.calls,
+            [("media_player", "media_play", {"entity_id": "media_player.sonos_aelia"})],
+        )
+
+    async def test_sendspin_idle_after_pause_still_resumes(self) -> None:
+        # Sendspin web player reports "idle" instead of "paused" after media_pause,
+        # while keeping media_content_id loaded in the MA queue.
+        await self.hass.states.async_set("sensor.jukebox_carte_active", "04-ATLAS")
+        await self.hass.states.async_set(
+            "media_player.sonos_aelia", "playing", {"media_content_id": "library://track/366"}
+        )
+        await self.hass.states.async_set("sensor.jukebox_carte_active", "none")
+        await self.hass.states.async_set(
+            "media_player.sonos_aelia", "idle", {"media_content_id": "library://track/366"}
+        )
+        self.hass.services.calls.clear()
+
+        await self.hass.states.async_set("sensor.jukebox_carte_active", "04-ATLAS")
+        self.assertEqual(
+            self.hass.services.calls,
+            [("media_player", "media_play", {"entity_id": "media_player.sonos_aelia"})],
+        )
+
+    async def test_natural_end_of_track_restarts_from_beginning(self) -> None:
+        # Track finishes naturally -> idle while card is still present, then card removed & reinserted
+        await self.hass.states.async_set("sensor.jukebox_carte_active", "04-ATLAS")
+        await self.hass.states.async_set(
+            "media_player.sonos_aelia", "playing", {"media_content_id": "library://track/366"}
+        )
+        await self.hass.states.async_set(
+            "media_player.sonos_aelia", "idle", {"media_content_id": "library://track/366"}
+        )
+        await self.hass.states.async_set("sensor.jukebox_carte_active", "none")
+        self.hass.services.calls.clear()
+
+        await self.hass.states.async_set("sensor.jukebox_carte_active", "04-ATLAS")
+        self.assertEqual(self.hass.services.calls[-1][0:2], ("music_assistant", "play_media"))
+
+    async def test_button_pause_then_remove_and_reinsert_resumes(self) -> None:
+        await self.hass.states.async_set("sensor.jukebox_carte_active", "04-ATLAS")
+        await self.hass.states.async_set(
+            "media_player.sonos_aelia", "playing", {"media_content_id": "library://track/366"}
+        )
+        # User clicks single button to pause, Sendspin drops to idle
+        await self.hass.states.async_set(
+            "event.jukebox_bouton", "2026-12-07T14:02:00Z", {"event_type": "single"}
+        )
+        await self.hass.states.async_set(
+            "media_player.sonos_aelia", "idle", {"media_content_id": "library://track/366"}
+        )
+        await self.hass.states.async_set("sensor.jukebox_carte_active", "none")
+        self.hass.services.calls.clear()
+
         await self.hass.states.async_set("sensor.jukebox_carte_active", "04-ATLAS")
         self.assertEqual(
             self.hass.services.calls,

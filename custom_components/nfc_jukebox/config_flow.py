@@ -48,7 +48,9 @@ def _build_schema(defaults: dict[str, Any] | None = None, *, include_name: bool 
             CONF_MEDIA_PLAYER,
             default=cfg.get(CONF_MEDIA_PLAYER, vol.UNDEFINED),
         )
-    ] = selector.EntitySelector(selector.EntitySelectorConfig(domain="media_player"))
+    ] = selector.EntitySelector(
+        selector.EntitySelectorConfig(domain="media_player", integration="music_assistant")
+    )
 
     btn_val = cfg.get(CONF_BUTTON_EVENT)
     fields[

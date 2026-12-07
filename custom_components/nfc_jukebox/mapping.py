@@ -307,6 +307,7 @@ def save_mappings_file(file_path: str | Path, mappings: dict[str, CardMapping]) 
             )
             tmp_file.flush()
             os.fsync(tmp_file.fileno())
+        os.chmod(tmp_name, 0o644)
         os.replace(tmp_name, path)
         _LOGGER.info("Saved %d NFC jukebox mappings to %s", len(mappings), path)
     except Exception:
