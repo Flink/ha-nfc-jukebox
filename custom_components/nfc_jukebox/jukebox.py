@@ -64,6 +64,7 @@ class NFCJukeboxController:
         self.last_scanned_tag: str | None = None
         self.active_playback_tag: str | None = None
         self.paused_by_jukebox: bool = False
+        self._last_button_timestamp: str | None = None
 
         # Form state shown in HA UI entities for mapping / editing cards
         self.form_media_id: str = ""
@@ -133,6 +134,12 @@ class NFCJukeboxController:
             )
         )
         if self.button_event:
+            current_btn = self.hass.states.get(self.button_event)
+            if current_btn is not None and current_btn.state not in {
+                STATE_UNKNOWN,
+                STATE_UNAVAILABLE,
+            }:
+                self._last_button_timestamp = current_btn.state
             self._unsubs.append(
                 async_track_state_change_event(
                     self.hass, [self.button_event], self._async_on_button_event
@@ -279,8 +286,12 @@ class NFCJukeboxController:
             return
         if new_state.state in {STATE_UNKNOWN, STATE_UNAVAILABLE}:
             return
-        if old_state.state == new_state.state:
+        if old_state.state == STATE_UNAVAILABLE:
+            self._last_button_timestamp = new_state.state
             return
+        if old_state.state == new_state.state or new_state.state == self._last_button_timestamp:
+            return
+        self._last_button_timestamp = new_state.state
 
         event_type = (new_state.attributes.get("event_type") or "").strip().lower()
         if event_type == "single":

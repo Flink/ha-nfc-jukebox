@@ -353,17 +353,35 @@ class TestNFCJukeboxController(unittest.IsolatedAsyncioTestCase):
         await self.hass.states.async_set(
             "event.jukebox_bouton", "2026-12-07T14:01:05Z", {"event_type": "double"}
         )
-        # Same timestamp / unavailable must be ignored
+        # Same timestamp / unavailable / restored timestamp after ESP reboot must be ignored
         await self.hass.states.async_set(
             "event.jukebox_bouton", "2026-12-07T14:01:05Z", {"event_type": "double"}
         )
         await self.hass.states.async_set("event.jukebox_bouton", "unavailable")
+        await self.hass.states.async_set(
+            "event.jukebox_bouton", "2026-12-07T14:01:05Z", {"event_type": "double"}
+        )
+        # Even a different timestamp right out of unavailable (HA state restore) is ignored
+        await self.hass.states.async_set("event.jukebox_bouton", "unavailable")
+        await self.hass.states.async_set(
+            "event.jukebox_bouton", "2026-12-07T14:01:06Z", {"event_type": "single"}
+        )
+        # Duplicate timestamp after unknown is also ignored
+        await self.hass.states.async_set("event.jukebox_bouton", "unknown")
+        await self.hass.states.async_set(
+            "event.jukebox_bouton", "2026-12-07T14:01:06Z", {"event_type": "single"}
+        )
+        # Subsequent genuine click after recovery works normally
+        await self.hass.states.async_set(
+            "event.jukebox_bouton", "2026-12-07T14:02:00Z", {"event_type": "single"}
+        )
 
         self.assertEqual(
             self.hass.services.calls,
             [
                 ("media_player", "media_play_pause", {"entity_id": "media_player.sonos_aelia"}),
                 ("media_player", "media_next_track", {"entity_id": "media_player.sonos_aelia"}),
+                ("media_player", "media_play_pause", {"entity_id": "media_player.sonos_aelia"}),
             ],
         )
 
