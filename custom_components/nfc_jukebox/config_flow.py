@@ -13,6 +13,7 @@ from homeassistant.helpers import selector
 from .const import (
     CONF_BUTTON_EVENT,
     CONF_MA_FILESYSTEM,
+    CONF_MA_USERNAME,
     CONF_MAPPING_FILE,
     CONF_MEDIA_PLAYER,
     CONF_NAME,
@@ -68,6 +69,14 @@ def _build_schema(defaults: dict[str, Any] | None = None, *, include_name: bool 
         )
     ] = selector.TextSelector()
 
+    user_val = cfg.get(CONF_MA_USERNAME)
+    fields[
+        vol.Optional(
+            CONF_MA_USERNAME,
+            **({"description": {"suggested_value": user_val}} if user_val else {}),
+        )
+    ] = selector.TextSelector()
+
     fs_val = cfg.get(CONF_MA_FILESYSTEM)
     fields[
         vol.Optional(
@@ -89,7 +98,7 @@ def _build_schema(defaults: dict[str, Any] | None = None, *, include_name: bool 
 def _clean_user_input(user_input: dict[str, Any]) -> dict[str, Any]:
     """Normalize optional string fields cleanly."""
     cleaned = dict(user_input)
-    for key in (CONF_BUTTON_EVENT, CONF_SPOTIFY_PROVIDER, CONF_MA_FILESYSTEM):
+    for key in (CONF_BUTTON_EVENT, CONF_SPOTIFY_PROVIDER, CONF_MA_USERNAME, CONF_MA_FILESYSTEM):
         val = cleaned.get(key)
         if not val or not str(val).strip():
             cleaned[key] = ""

@@ -23,6 +23,7 @@ from homeassistant.helpers.event import async_track_state_change_event
 from .const import (
     CONF_BUTTON_EVENT,
     CONF_MA_FILESYSTEM,
+    CONF_MA_USERNAME,
     CONF_MAPPING_FILE,
     CONF_MEDIA_PLAYER,
     CONF_NAME,
@@ -54,6 +55,7 @@ class NFCJukeboxController:
         self.media_player: str = cfg[CONF_MEDIA_PLAYER]
         self.button_event: str | None = cfg.get(CONF_BUTTON_EVENT) or None
         self.spotify_provider: str | None = (cfg.get(CONF_SPOTIFY_PROVIDER) or "").strip() or None
+        self.ma_username: str | None = (cfg.get(CONF_MA_USERNAME) or "").strip() or None
         self.ma_filesystem: str | None = (cfg.get(CONF_MA_FILESYSTEM) or "").strip() or None
         self.mapping_file_rel: str = (cfg.get(CONF_MAPPING_FILE) or DEFAULT_MAPPING_FILE).strip()
 
@@ -341,8 +343,9 @@ class NFCJukeboxController:
             service_data["radio_mode"] = card.radio_mode
         if card.start_item:
             service_data["start_item"] = card.start_item
-        if card.username:
-            service_data["username"] = card.username
+        effective_username = card.username or self.ma_username
+        if effective_username:
+            service_data["username"] = effective_username
 
         _LOGGER.info(
             "Playing card %s (%s) -> %s (type=%s, shuffle=%s)",

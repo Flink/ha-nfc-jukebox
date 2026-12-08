@@ -10,11 +10,13 @@
           "media_player": "Music Assistant player",
           "button_event": "Physical button event entity (optional)",
           "spotify_provider": "Music Assistant Spotify provider ID (optional)",
+          "ma_username": "Music Assistant user (optional)",
           "ma_filesystem": "Music Assistant filesystem provider ID (optional)",
           "mapping_file": "YAML mapping file path (relative to /config)"
         },
         "data_description": {
           "spotify_provider": "Example: spotify--a1b2c3d4. Automatically rewrites open.spotify.com links to play via this specific Spotify account.",
+          "ma_username": "Music Assistant username passed to play_media (e.g. aelia) to pin playback to that user's allowed providers even for shared library tracks.",
           "ma_filesystem": "Example: filesystem_smb--5iJ4npRi. Used when mapping local folders.",
           "button_event": "Optional ESPHome event entity emitting 'single' (play/pause) and 'double' (next track)."
         }
@@ -31,8 +33,14 @@
           "media_player": "Music Assistant player",
           "button_event": "Physical button event entity (optional)",
           "spotify_provider": "Music Assistant Spotify provider ID (optional)",
+          "ma_username": "Music Assistant user (optional)",
           "ma_filesystem": "Music Assistant filesystem provider ID (optional)",
           "mapping_file": "YAML mapping file path (relative to /config)"
+        },
+        "data_description": {
+          "spotify_provider": "Example: spotify--a1b2c3d4. Automatically rewrites open.spotify.com links to play via this specific Spotify account.",
+          "ma_username": "Music Assistant username passed to play_media (e.g. aelia) to pin playback to that user's allowed providers even for shared library tracks.",
+          "ma_filesystem": "Example: filesystem_smb--5iJ4npRi. Used when mapping local folders."
         }
       }
     }

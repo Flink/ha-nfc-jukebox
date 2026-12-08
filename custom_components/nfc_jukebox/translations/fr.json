@@ -10,11 +10,13 @@
           "media_player": "Lecteur Music Assistant",
           "button_event": "Entité événement du bouton physique (optionnel)",
           "spotify_provider": "Identifiant de source Spotify dans Music Assistant (optionnel)",
+          "ma_username": "Utilisateur Music Assistant (optionnel)",
           "ma_filesystem": "Identifiant de source dossier local Music Assistant (optionnel)",
           "mapping_file": "Fichier YAML des cartes (relatif à /config)"
         },
         "data_description": {
           "spotify_provider": "Ex. : spotify--a1b2c3d4. Réécrit automatiquement les liens open.spotify.com pour lire via ce compte Spotify précis.",
+          "ma_username": "Nom d'utilisateur Music Assistant transmis à play_media (ex. : aelia) pour forcer la lecture sur ses fournisseurs autorisés, même sur les titres déjà en bibliothèque.",
           "ma_filesystem": "Ex. : filesystem_smb--5iJ4npRi. Utilisé pour les cartes de type dossier.",
           "button_event": "Entité ESPHome optionnelle émettant « single » (Pause/Lecture) et « double » (piste suivante)."
         }
@@ -31,8 +33,14 @@
           "media_player": "Lecteur Music Assistant",
           "button_event": "Entité événement du bouton physique (optionnel)",
           "spotify_provider": "Identifiant de source Spotify dans Music Assistant (optionnel)",
+          "ma_username": "Utilisateur Music Assistant (optionnel)",
           "ma_filesystem": "Identifiant de source dossier local Music Assistant (optionnel)",
           "mapping_file": "Fichier YAML des cartes (relatif à /config)"
+        },
+        "data_description": {
+          "spotify_provider": "Ex. : spotify--a1b2c3d4. Réécrit automatiquement les liens open.spotify.com pour lire via ce compte Spotify précis.",
+          "ma_username": "Nom d'utilisateur Music Assistant transmis à play_media (ex. : aelia) pour forcer la lecture sur ses fournisseurs autorisés, même sur les titres déjà en bibliothèque.",
+          "ma_filesystem": "Ex. : filesystem_smb--5iJ4npRi. Utilisé pour les cartes de type dossier."
         }
       }
     }

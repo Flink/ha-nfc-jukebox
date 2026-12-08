@@ -423,15 +423,63 @@ class TestNFCJukeboxController(unittest.IsolatedAsyncioTestCase):
                 "name": "Jukebox",
                 "tag_sensor": "sensor.jukebox_carte_active",
                 "media_player": "media_player.old_web",
+                "ma_username": "loic",
             },
             options={
                 "media_player": "media_player.sonos_era_100",
                 "spotify_provider": "spotify--newid",
+                "ma_username": "aelia",
             },
         )
         ctrl = NFCJukeboxController(self.hass, entry)
         self.assertEqual(ctrl.media_player, "media_player.sonos_era_100")
         self.assertEqual(ctrl.spotify_provider, "spotify--newid")
+        self.assertEqual(ctrl.ma_username, "aelia")
+
+    async def test_global_ma_username_and_per_card_override(self) -> None:
+        entry = ConfigEntry(
+            entry_id="entry_user",
+            title="Jukebox Aelia",
+            data={
+                "name": "Jukebox Aelia",
+                "tag_sensor": "sensor.jukebox_carte_active",
+                "media_player": "media_player.sonos_aelia",
+                "spotify_provider": "spotify--aelia123",
+                "ma_username": " aelia ",
+            },
+        )
+        ctrl = NFCJukeboxController(self.hass, entry)
+        ctrl.mappings = {
+            "04-ATLAS": CardMapping(
+                media_id="https://open.spotify.com/track/6e1gMdBlzeaolPx56zHbhF",
+                alias="Atlas",
+            ),
+            "04-OVERRIDE": CardMapping(
+                media_id="https://open.spotify.com/track/3S2R0EVwBSAVMd5UMgKTL0",
+                alias="Override",
+                username="loic",
+            ),
+        }
+        await ctrl._async_play_card("04-ATLAS", ctrl.mappings["04-ATLAS"])
+        self.assertEqual(self.hass.services.calls[-1][2].get("username"), "aelia")
+
+        await ctrl._async_play_card("04-OVERRIDE", ctrl.mappings["04-OVERRIDE"])
+        self.assertEqual(self.hass.services.calls[-1][2].get("username"), "loic")
+
+        # Empty/whitespace global ma_username omits username field
+        entry_empty = ConfigEntry(
+            entry_id="entry_empty_user",
+            title="Jukebox",
+            data={
+                "name": "Jukebox",
+                "tag_sensor": "sensor.jukebox_carte_active",
+                "media_player": "media_player.sonos_aelia",
+                "ma_username": "   ",
+            },
+        )
+        ctrl_empty = NFCJukeboxController(self.hass, entry_empty)
+        await ctrl_empty._async_play_card("04-ATLAS", ctrl.mappings["04-ATLAS"])
+        self.assertNotIn("username", self.hass.services.calls[-1][2])
 
 
 if __name__ == "__main__":
